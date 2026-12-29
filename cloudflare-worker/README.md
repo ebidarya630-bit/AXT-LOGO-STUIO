@@ -62,9 +62,10 @@ Visibility باید حتماً **Private** باشد. Issues را در تنظیم
 ```js
 window.AXT_ORDER_API_URL = "https://axt-logo-orders.<your-subdomain>.workers.dev";
 window.AXT_TURNSTILE_SITE_KEY = "PUBLIC_TURNSTILE_SITE_KEY";
+window.AXT_ADMIN_ISSUES_URL = "https://github.com/ebidarya630-bit/axt-logo-orders-private/issues";
 ```
 
-Site key عمومی است؛ Secret key هرگز نباید در `config.js` باشد. پس از Commit این تغییر، فرم سفارش به Worker متصل می‌شود. تا قبل از تکمیل تنظیمات، فرم فعلی در حالت محلی باقی می‌ماند و سفارش را خودکار به مدیر نمی‌رساند.
+Site key عمومی است؛ Secret key هرگز نباید در `config.js` باشد. لینک مدیر نیز فقط به صفحه Issues مخزن خصوصی اشاره می‌کند. پس از Commit این تغییر، فرم سفارش به Worker متصل می‌شود و دکمه ورود مدیر به فهرست سفارش‌ها می‌رود. تا قبل از تکمیل تنظیمات، فرم فعلی در حالت محلی باقی می‌ماند و سفارش را خودکار به مدیر نمی‌رساند.
 
 ## نکات امنیتی
 
