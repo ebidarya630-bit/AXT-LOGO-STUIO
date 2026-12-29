@@ -75,16 +75,18 @@ export default {
       return response({ ok: false, error: "JSON is required." }, 415, allowedOrigin);
     }
 
-    const length = Number(request.headers.get("Content-Length") || 0);
-    if (length > 20000) {
-      return response({ ok: false, error: "Request is too large." }, 413, allowedOrigin);
-    }
-
     let input;
     try {
-      input = await request.json();
-    } catch {
-      return response({ ok: false, error: "Invalid JSON." }, 400, allowedOrigin);
+      const rawBody = await request.text();
+      if (rawBody.length > 20000) {
+        return response({ ok: false, error: "Request is too large." }, 413, allowedOrigin);
+      }
+      input = JSON.parse(rawBody);
+    } catch (error) {
+      if (error instanceof SyntaxError) {
+        return response({ ok: false, error: "Invalid JSON." }, 400, allowedOrigin);
+      }
+      return response({ ok: false, error: "Could not read request." }, 400, allowedOrigin);
     }
 
     // Honeypot: real visitors should leave this field empty.
