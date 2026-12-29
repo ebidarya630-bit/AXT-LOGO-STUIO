@@ -89,6 +89,10 @@ export default {
       return response({ ok: false, error: "Could not read request." }, 400, allowedOrigin);
     }
 
+    if (!input || typeof input !== "object" || Array.isArray(input)) {
+      return response({ ok: false, error: "Invalid request data." }, 400, allowedOrigin);
+    }
+
     // Honeypot: real visitors should leave this field empty.
     if (clean(input.website_confirm, 200)) {
       return response({ ok: true, message: "درخواست ثبت شد." }, 200, allowedOrigin);
