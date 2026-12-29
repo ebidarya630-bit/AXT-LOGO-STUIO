@@ -42,7 +42,7 @@ Visibility باید حتماً **Private** باشد. Issues را در تنظیم
 - `GH_ORDERS_TOKEN` = توکن محدود GitHub مرحله ۲
 - `TURNSTILE_SECRET_KEY` = Secret key مرحله ۳
 
-پس از افزودن این دو Secret، از Actions → Deploy AXT order Worker → Run workflow را اجرا کنید. فایل `cloudflare-worker/wrangler.toml` نام Worker را `axt-logo-orders` تنظیم می‌کند.
+پس از افزودن هر چهار Secret، از Actions → Deploy AXT order Worker → Run workflow را اجرا کنید. فایل `cloudflare-worker/wrangler.toml` نام Worker را `axt-logo-orders` تنظیم می‌کند.
 
 مقادیر عمومی `ALLOWED_ORIGIN`، `GITHUB_OWNER` و `GITHUB_REPO` از قبل در `wrangler.toml` تنظیم شده‌اند. Workflow پس از Deploy، دو Secret محرمانه را مستقیماً به Worker منتقل می‌کند؛ لازم نیست آن‌ها را در فایل‌های پروژه یا کد سایت قرار دهید.
 
