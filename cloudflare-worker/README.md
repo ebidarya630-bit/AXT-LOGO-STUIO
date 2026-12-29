@@ -24,36 +24,29 @@ Visibility باید حتماً **Private** باشد. Issues را در تنظیم
 - Repository access: فقط `axt-logo-orders-private`
 - Repository permissions: **Issues: Read and write**
 - دسترسی Contents لازم نیست.
-- توکن را فقط در Cloudflare Worker Secret با نام `GITHUB_TOKEN` قرار دهید.
+- توکن را فقط به‌عنوان GitHub Actions Secret با نام `GH_ORDERS_TOKEN` ذخیره کنید؛ Workflow آن را به Secret سمت Worker با نام `GITHUB_TOKEN` منتقل می‌کند.
 - توکن را در فایل‌های سایت، GitHub Pages، کد عمومی یا چت قرار ندهید.
 
 ## ۳. ساخت Cloudflare Turnstile
 
 در داشبورد Cloudflare یک Turnstile widget بسازید و دامنه `ebidarya630-bit.github.io` را مجاز کنید. دو مقدار دریافت می‌کنید:
 - Site key: عمومی است و بعداً در فرم سایت قرار می‌گیرد.
-- Secret key: محرمانه است و فقط در Worker با نام `TURNSTILE_SECRET_KEY` ذخیره می‌شود.
+- Secret key: محرمانه است و به‌عنوان GitHub Actions Secret با نام `TURNSTILE_SECRET_KEY` ذخیره می‌شود؛ Workflow آن را به Worker منتقل می‌کند.
 
 ## ۴. تنظیم Worker
 
-فایل `wrangler.toml` مقادیر عمومی اولیه را دارد. برای انتشار خودکار از GitHub Actions استفاده می‌کنیم. در Cloudflare یک API Token بسازید که دسترسی **Workers Scripts: Edit** و **Account Settings: Read** داشته باشد. سپس در مخزن عمومی سایت از Settings → Secrets and variables → Actions این دو Repository Secret را اضافه کنید:
+فایل `wrangler.toml` مقادیر عمومی اولیه را دارد. برای انتشار خودکار از GitHub Actions استفاده می‌کنیم. در Cloudflare یک API Token بسازید که دسترسی **Workers Scripts: Edit** و **Account Settings: Read** داشته باشد. سپس در مخزن عمومی سایت از Settings → Secrets and variables → Actions این چهار Repository Secret را اضافه کنید:
 
 - `CLOUDFLARE_API_TOKEN` = توکن API کلادفلر
 - `CLOUDFLARE_ACCOUNT_ID` = شناسه اکانت Cloudflare
+- `GH_ORDERS_TOKEN` = توکن محدود GitHub مرحله ۲
+- `TURNSTILE_SECRET_KEY` = Secret key مرحله ۳
 
 پس از افزودن این دو Secret، از Actions → Deploy AXT order Worker → Run workflow را اجرا کنید. فایل `cloudflare-worker/wrangler.toml` نام Worker را `axt-logo-orders` تنظیم می‌کند.
 
-در Cloudflare Worker Settings → Variables and Secrets این موارد را تنظیم کنید:
+مقادیر عمومی `ALLOWED_ORIGIN`، `GITHUB_OWNER` و `GITHUB_REPO` از قبل در `wrangler.toml` تنظیم شده‌اند. Workflow پس از Deploy، دو Secret محرمانه را مستقیماً به Worker منتقل می‌کند؛ لازم نیست آن‌ها را در فایل‌های پروژه یا کد سایت قرار دهید.
 
-**Variables**
-- `ALLOWED_ORIGIN` = `https://ebidarya630-bit.github.io`
-- `GITHUB_OWNER` = `ebidarya630-bit`
-- `GITHUB_REPO` = `axt-logo-orders-private`
-
-**Secrets**
-- `GITHUB_TOKEN` = توکن Fine-grained مرحله ۲
-- `TURNSTILE_SECRET_KEY` = Secret key مرحله ۳
-
-پس از Deploy، آدرس Worker شبیه `https://axt-logo-orders.<your-subdomain>.workers.dev` خواهد بود. مقدارهای `GITHUB_TOKEN` و `TURNSTILE_SECRET_KEY` باید به‌عنوان Secret در تنظیمات خود Worker ذخیره شوند و با هر Deploy کد، نباید در فایل‌های مخزن قرار بگیرند.
+پس از Deploy، آدرس Worker شبیه `https://axt-logo-orders.<your-subdomain>.workers.dev` خواهد بود.
 
 ## ۵. اتصال فرم سایت
 
