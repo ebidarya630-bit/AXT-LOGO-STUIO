@@ -1,0 +1,71 @@
+# درگاه امن سفارش AXT LOGO STUDIO
+
+این Worker اطلاعات فرم را دریافت می‌کند و برای هر سفارش یک GitHub Issue در مخزن **خصوصی** ایجاد می‌کند. هیچ توکن یا رمز GitHub در سایت عمومی قرار نمی‌گیرد.
+
+## معماری
+
+1. سایت GitHub Pages فرم را نمایش می‌دهد.
+2. Cloudflare Worker درخواست را دریافت می‌کند، Origin را بررسی می‌کند و Cloudflare Turnstile را اعتبارسنجی می‌کند.
+3. Worker با یک Fine-grained Personal Access Token محدودشده، Issue را در مخزن خصوصی می‌سازد.
+4. مدیر فقط از طریق مخزن خصوصی GitHub سفارش‌ها را می‌بیند.
+
+## ۱. ساخت مخزن خصوصی
+
+در GitHub یک مخزن جدید با این نام بسازید:
+
+`axt-logo-orders-private`
+
+Visibility باید حتماً **Private** باشد. Issues را در تنظیمات مخزن فعال نگه دارید. مخزن فعلی سایت را خصوصی نکنید، چون GitHub Pages عمومی سایت به آن وابسته است.
+
+## ۲. ساخت توکن محدود GitHub
+
+از Settings → Developer settings → Personal access tokens → Fine-grained tokens یک توکن بسازید:
+
+- Repository access: فقط `axt-logo-orders-private`
+- Repository permissions: **Issues: Read and write**
+- دسترسی Contents لازم نیست.
+- توکن را فقط در Cloudflare Worker Secret با نام `GITHUB_TOKEN` قرار دهید.
+- توکن را در فایل‌های سایت، GitHub Pages، کد عمومی یا چت قرار ندهید.
+
+## ۳. ساخت Cloudflare Turnstile
+
+در داشبورد Cloudflare یک Turnstile widget بسازید و دامنه `ebidarya630-bit.github.io` را مجاز کنید. دو مقدار دریافت می‌کنید:
+- Site key: عمومی است و بعداً در فرم سایت قرار می‌گیرد.
+- Secret key: محرمانه است و فقط در Worker با نام `TURNSTILE_SECRET_KEY` ذخیره می‌شود.
+
+## ۴. تنظیم Worker
+
+فایل `wrangler.toml` مقادیر عمومی اولیه را دارد. در Cloudflare یک Worker با نام `axt-logo-orders` بسازید و فایل `src/index.js` را به‌عنوان کد Worker منتشر کنید.
+
+در Worker Settings → Variables and Secrets این موارد را تنظیم کنید:
+
+**Variables**
+- `ALLOWED_ORIGIN` = `https://ebidarya630-bit.github.io`
+- `GITHUB_OWNER` = `ebidarya630-bit`
+- `GITHUB_REPO` = `axt-logo-orders-private`
+
+**Secrets**
+- `GITHUB_TOKEN` = توکن Fine-grained مرحله ۲
+- `TURNSTILE_SECRET_KEY` = Secret key مرحله ۳
+
+پس از Deploy، آدرس Worker شبیه `https://axt-logo-orders.<your-subdomain>.workers.dev` خواهد بود.
+
+## ۵. اتصال فرم سایت
+
+بعد از آماده‌شدن Worker و Turnstile، آدرس Worker و Site key باید در فرم سایت تنظیم شوند. تا قبل از این مرحله فرم عمومی را به آدرس نمونه وصل نکنید؛ در غیر این صورت سفارش‌ها ثبت نمی‌شوند.
+
+## نکات امنیتی
+
+- مخزن سفارش‌ها باید Private بماند.
+- هیچ‌وقت `GITHUB_TOKEN` یا `TURNSTILE_SECRET_KEY` را در فایل‌های سایت قرار ندهید.
+- در Cloudflare برای مسیر Worker یک Rate Limit مناسب تنظیم کنید.
+- اطلاعات مشتری فقط پس از اعتبارسنجی Turnstile به GitHub ارسال می‌شود.
+- Worker فقط درخواست POST از Origin مجاز را می‌پذیرد.
+- پاسخ Worker آدرس خصوصی Issue را به مشتری نشان نمی‌دهد.
+
+## تست
+
+پس از تنظیم مقادیر، یک سفارش آزمایشی با اطلاعات غیرواقعی ثبت کنید و بررسی کنید که:
+1. پاسخ Worker موفق باشد.
+2. یک Issue در مخزن خصوصی ایجاد شود.
+3. هیچ Issue حاوی اطلاعات مشتری در مخزن عمومی سایت ساخته نشده باشد.
