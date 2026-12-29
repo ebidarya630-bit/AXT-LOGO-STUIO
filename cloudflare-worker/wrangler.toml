@@ -1,0 +1,9 @@
+name = "axt-logo-orders"
+main = "src/index.js"
+compatibility_date = "2026-12-29"
+workers_dev = true
+
+[vars]
+ALLOWED_ORIGIN = "https://ebidarya630-bit.github.io"
+GITHUB_OWNER = "ebidarya630-bit"
+GITHUB_REPO = "axt-logo-orders-private"
