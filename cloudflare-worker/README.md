@@ -35,9 +35,14 @@ Visibility باید حتماً **Private** باشد. Issues را در تنظیم
 
 ## ۴. تنظیم Worker
 
-فایل `wrangler.toml` مقادیر عمومی اولیه را دارد. در Cloudflare یک Worker با نام `axt-logo-orders` بسازید و فایل `src/index.js` را به‌عنوان کد Worker منتشر کنید.
+فایل `wrangler.toml` مقادیر عمومی اولیه را دارد. برای انتشار خودکار از GitHub Actions استفاده می‌کنیم. در Cloudflare یک API Token بسازید که دسترسی **Workers Scripts: Edit** و **Account Settings: Read** داشته باشد. سپس در مخزن عمومی سایت از Settings → Secrets and variables → Actions این دو Repository Secret را اضافه کنید:
 
-در Worker Settings → Variables and Secrets این موارد را تنظیم کنید:
+- `CLOUDFLARE_API_TOKEN` = توکن API کلادفلر
+- `CLOUDFLARE_ACCOUNT_ID` = شناسه اکانت Cloudflare
+
+پس از افزودن این دو Secret، از Actions → Deploy AXT order Worker → Run workflow را اجرا کنید. فایل `cloudflare-worker/wrangler.toml` نام Worker را `axt-logo-orders` تنظیم می‌کند.
+
+در Cloudflare Worker Settings → Variables and Secrets این موارد را تنظیم کنید:
 
 **Variables**
 - `ALLOWED_ORIGIN` = `https://ebidarya630-bit.github.io`
@@ -48,7 +53,7 @@ Visibility باید حتماً **Private** باشد. Issues را در تنظیم
 - `GITHUB_TOKEN` = توکن Fine-grained مرحله ۲
 - `TURNSTILE_SECRET_KEY` = Secret key مرحله ۳
 
-پس از Deploy، آدرس Worker شبیه `https://axt-logo-orders.<your-subdomain>.workers.dev` خواهد بود.
+پس از Deploy، آدرس Worker شبیه `https://axt-logo-orders.<your-subdomain>.workers.dev` خواهد بود. مقدارهای `GITHUB_TOKEN` و `TURNSTILE_SECRET_KEY` باید به‌عنوان Secret در تنظیمات خود Worker ذخیره شوند و با هر Deploy کد، نباید در فایل‌های مخزن قرار بگیرند.
 
 ## ۵. اتصال فرم سایت
 
