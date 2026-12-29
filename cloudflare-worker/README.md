@@ -57,7 +57,14 @@ Visibility باید حتماً **Private** باشد. Issues را در تنظیم
 
 ## ۵. اتصال فرم سایت
 
-بعد از آماده‌شدن Worker و Turnstile، آدرس Worker و Site key باید در فرم سایت تنظیم شوند. تا قبل از این مرحله فرم عمومی را به آدرس نمونه وصل نکنید؛ در غیر این صورت سفارش‌ها ثبت نمی‌شوند.
+فایل `config.js` در ریشه سایت برای تنظیمات عمومی فرم آماده شده است. پس از Deploy موفق Worker و ساخت Turnstile، این دو مقدار را در آن قرار دهید:
+
+```js
+window.AXT_ORDER_API_URL = "https://axt-logo-orders.<your-subdomain>.workers.dev";
+window.AXT_TURNSTILE_SITE_KEY = "PUBLIC_TURNSTILE_SITE_KEY";
+```
+
+Site key عمومی است؛ Secret key هرگز نباید در `config.js` باشد. پس از Commit این تغییر، فرم سفارش به Worker متصل می‌شود. تا قبل از تکمیل تنظیمات، فرم فعلی در حالت محلی باقی می‌ماند و سفارش را خودکار به مدیر نمی‌رساند.
 
 ## نکات امنیتی
 
